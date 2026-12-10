@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>AI-Based E-Commerce Price Prediction</title>
+  <link rel="stylesheet" href="/static/css/style.css">
+</head>
+<body>
+<header class="hero">
+  <div><h1>AI-Based E-Commerce Price Prediction</h1><p>Dynamic pricing, product discovery, market signals and personal styling</p></div>
+  <button class="nav-btn" onclick="scrollToSection('dashboard')">Dashboard</button>
+</header>
+
+<main class="container">
+<section id="dashboard">
+  <div class="search-wrap">
+    <div class="search-box">
+      <span class="search-icon">⌕</span>
+      <input id="search" type="search" placeholder="Search product">
+      <button class="search-btn" onclick="searchProducts()">Search</button>
+      <button class="clear-btn" onclick="clearSearch()">×</button>
+    </div>
+    <span id="liveStatus">● Connecting to live data...</span>
+  </div>
+
+  <div class="location-bar">
+    <div class="location-main">
+      <span class="location-pin">⌖</span>
+      <div><strong id="locationText">Location not set</strong><small id="locationSubtext">Use your location for local weather and shopping context.</small></div>
+    </div>
+    <div class="location-actions">
+      <button class="secondary" onclick="useMyLocation()">Use my location</button>
+      <input id="locationCity" placeholder="Or enter city / PIN code" onkeydown="if(event.key==='Enter')setManualLocation()">
+      <button class="secondary" onclick="setManualLocation()">Set</button>
+    </div>
+  </div>
+
+  <section id="searchResults" class="search-results hidden"></section>
+
+  <section id="weatherRecommendations" class="weather-recommendations card hidden">
+    <div class="weather-rec-head"><div><h2 id="weatherRecTitle">Weather-aware recommendations</h2><p id="weatherRecReason" class="muted"></p></div><span id="weatherRecTemp" class="weather-temp"></span></div>
+    <div id="weatherRecGrid" class="weather-rec-grid"></div>
+  </section>
+
+  <section class="card ai-card ai-recommendation-main">
+    <div class="section-heading"><div><h2>AI Recommendation</h2><p class="muted">Search a product above. SmartCart compares the live offers and calculates a modeled price recommendation.</p></div><span class="auto-badge">LIVE OFFERS</span></div>
+    <div class="selected-offer" id="selectedOffer"><div><span>Selected live offer</span><h3>Search a product first</h3><p>Choose any seller offer from the results above.</p></div></div>
+    <div class="best-value" id="bestValue"><div><span>AI Best Value</span><h3>Search for a product</h3><p>We'll compare the current live offers.</p></div></div>
+    <div class="value-grid" id="valueGrid"></div>
+    <div class="prediction-box"><span>Modeled Price Recommendation (Random Forest)</span><strong id="predictedPrice">₹ --</strong><p id="strategy">Search and select a live offer. The recommendation will calculate automatically.</p></div>
+    <div class="insight"><h3>Demand Signal</h3><p id="spikeText">Select a product to calculate its demand signal.</p></div>
+    <div class="insight"><h3>Competitor Monitoring</h3><p id="competitorText">Search a product to compare current seller offers.</p></div>
+    <button class="hidden" id="predictButton" onclick="predictPrice()" disabled>Predict</button>
+    <div class="tiny muted">The modeled price is a machine-learning estimate based on the selected live price and available public offer signals. It is not a guaranteed future selling price.</div>
+  </section>
+
+<section class="card tracker-card" id="priceTracker">
+  <div class="section-heading"><div><h2>Price Tracker & Target Alerts</h2><p class="muted">Save a product, set your target range, and check price changes over time.</p></div><span class="auto-badge">WATCHLIST</span></div>
+  <div class="tracker-controls"><label>Target minimum (₹)<input id="targetMin" type="number" min="1" placeholder="300"></label><label>Target maximum (₹)<input id="targetMax" type="number" min="1" placeholder="400"></label><button class="primary" onclick="trackSelectedProduct()">Track selected product</button><button class="secondary" onclick="checkTrackedPrices()">Check prices now</button></div>
+  <p class="tiny muted">Automatic checks run while this app is open. Browser notifications require permission. For 24/7 alerts while your laptop is off, the app must be deployed with a scheduled background worker.</p>
+  <div id="trackerStatus" class="tracker-status">Select a live product above to start tracking.</div><div id="trackedProducts" class="tracked-products"></div><div id="priceHistoryPanel" class="price-history-panel hidden"></div>
+</section>
+
+<div class="grid-2">
+  <section class="card"><h2>Customer Emotion Analysis</h2><div class="chips"><button onclick="setReview('Excellent quality and delivery was fast')">Excellent</button><button onclick="setReview('Good product and comfortable')">Good</button><button onclick="setReview('Average product, delivery was okay')">Average</button><button onclick="setReview('Poor quality and delivery was late')">Poor</button></div><textarea id="review" placeholder="Enter a customer review...">Quality is excellent and delivery was fast</textarea><button class="primary" onclick="analyzeReview()">Analyze Review</button><div class="result"><h3>Sentiment Result</h3><p id="sentimentResult">No review analyzed yet.</p></div></section>
+  <section class="card"><h2>Bundle Optimization</h2><p class="muted">Choose a live shopping context. Bundle candidates come from current shopping results, not the demo database.</p><div class="form-grid"><label>Bundle Context<select id="bundleContext" onchange="loadBundleOptions()"><option value="current">Current Search</option><option value="beauty">Beauty & Personal Care</option><option value="fashion">Fashion</option><option value="electronics">Electronics</option><option value="home">Home & Appliances</option><option value="grocery">Grocery</option><option value="sports">Sports & Fitness</option><option value="travel">Travel</option><option value="summer">Summer / Heat</option></select></label></div><button class="secondary" onclick="loadBundleOptions()">Load current shopping options</button><div id="bundleList" class="bundle-list"></div><button class="primary" onclick="optimizeBundle()">Optimize Live Bundle</button><div class="result"><h3>Recommended Bundle</h3><p id="bundleResult">Choose at least two live products.</p></div></section>
+</div>
+
+<div class="grid-2">
+  <section class="card"><h2>Personal Stylist</h2><div class="form-grid"><label>User Type<select id="userType"><option>Women</option><option>Men</option><option>Unisex</option></select></label><label>Outfit Type<select id="outfitType"><option>Dress</option><option>Top</option><option>Shirt</option><option>Shoes</option><option>Casual</option><option>Formal</option><option>Ethnic</option><option>Sports</option></select></label><label>Season<select id="season"><option>Summer</option><option>Winter</option><option>Monsoon</option><option>Spring</option></select></label><label>Loyalty<select id="stylistLoyalty"><option>New</option><option>Silver</option><option>Gold</option><option>Platinum</option></select></label></div><button class="primary" onclick="getStylist()">Get Suggestions</button><div class="result" id="stylistResult">Choose preferences to get recommendations.</div></section>
+
+  <section class="card tryon-card">
+    <div class="section-heading"><div><h2>Virtual Try-On with Google</h2><p class="muted">Use Google's own free Shopping try-on when a clothing listing is eligible.</p></div><span class="auto-badge">GOOGLE</span></div>
+    <label>Search clothing<input id="tryOnSearch" type="search" placeholder="Search kurti sets, dresses, tops..." oninput="filterTryOn()"></label>
+    <label>Choose a live clothing match<select id="tryOnOutfit"></select></label>
+    <div id="tryOnPreview" class="tryon-preview"></div>
+    <button class="primary" type="button" onclick="openGoogleTryOn()">Continue to Google Shopping Try-On ↗</button>
+    <div class="notice google-tryon-note"><b>How to use it without spending API credits</b><ol><li>Choose a clothing match above.</li><li>Open the Google Shopping results.</li><li>Open an eligible non-sponsored top, bottom or dress.</li><li>Choose <b>Try it on</b> and upload your photo on Google's page.</li></ol><p class="tiny">Google's feature is separate from SmartCart. Your photo selected here is not transferred. Availability depends on the individual listing and your Google account eligibility.</p><a href="https://www.google.com/search?tbm=shop&q=women+kurti+set" target="_blank" rel="noopener noreferrer">Browse Google Shopping clothing ↗</a></div>
+  </section>
+</div>
+
+</main>
+<footer>AI-Based E-Commerce Price Prediction • Flask • SQLite • Random Forest • Live Shopping + Weather APIs</footer>
+<script src="/static/js/app.js"></script>
+</body>
+</html>
