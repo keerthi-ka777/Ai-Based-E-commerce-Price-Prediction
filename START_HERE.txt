@@ -1,0 +1,43 @@
+SMARTCART — CLEAN FIXED VERSION
+
+1. Extract this ZIP.
+2. Open the extracted smartcart_inspect folder.
+3. Open .env and paste your existing SERPAPI_KEY after the equals sign.
+   Do not add GEMINI_API_KEY. It is not used by this version.
+4. Double-click run_windows.bat.
+5. Wait for the browser to open at http://127.0.0.1:5000.
+
+WHAT CHANGED
+------------
+- Removed Demand Proxy, Popularity Proxy, Public Social Trend and Return-Risk tiles.
+- Removed the separate AI Price Prediction panel. The modeled price is now
+  inside AI Recommendation.
+- Fixed a JavaScript dependency that could stop price signals from loading.
+- Prediction no longer waits for Reddit/social trend availability.
+- Google Shopping results are scored locally for AI Best Value; the app avoids
+  a duplicate shopping API call for the recommendation panel.
+- Personal Stylist now displays live product cards with retailer links when
+  the shopping feed provides them.
+- Virtual Try-On uses Google Shopping externally. Search for a garment, select
+  a match, open Google Shopping and upload your photo there on an eligible item.
+  SmartCart does not upload your photo or import Google's result.
+- Automatic price tracker checks are hourly instead of every five minutes.
+
+API COST / CREDITS
+------------------
+- SerpApi free plan currently lists 250 successful searches per month.
+- Each successful Google Shopping request normally consumes one search, not
+  one credit per product card. Searching 30 products in one response is still
+  one request. Repeated searches and tracker refreshes consume more requests.
+- SmartCart now avoids unnecessary startup searches and duplicate best-value
+  requests. Bundle and stylist searches happen when you use those features.
+- Google Shopping's consumer Try-On is separate from SerpApi and Gemini API
+  credits. Google does not publish a fixed daily try-on credit allowance.
+
+PRICE TRACKER
+-------------
+Price history starts when you begin tracking. Checks require the app and laptop
+ to be running. Browser notifications require permission.
+
+If the prediction still shows Not available, send the exact message displayed
+under Modeled Price Recommendation. Do not send your API key.
